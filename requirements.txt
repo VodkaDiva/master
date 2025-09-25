@@ -1,0 +1,31 @@
+Cài đặt các thư viện bắt buộc: Trước tiên, cần cài đặt gói NetfilterQueue (thay cho python-nfqueue cũ). Chạy lệnh:
+
+pip install NetfilterQueue
+
+
+Lưu ý: việc cài đặt NetfilterQueue đòi hỏi hệ thống đã cài libnetfilter-queue-dev và libnfnetlink-dev (ví dụ trên Debian/Ubuntu: sudo apt-get install libnetfilter-queue-dev libnfnetlink-dev). Nếu thiếu, hãy cài trước theo hướng dẫn của dự án
+pypi.org
+pypi.org
+. Ngoài ra, cần cài Scapy (phiên bản mới hỗ trợ Python 3, ví dụ pip install scapy phiên bản 2.4.0 trở lên).
+
+Thay đổi cách chạy: Cách sử dụng các tham số dòng lệnh cơ bản vẫn giữ như cũ. Ví dụ:
+
+osfooler-ng -n: Liệt kê danh sách các hệ điều hành có thể giả mạo (dữ liệu từ Nmap).
+
+osfooler-ng -p: Liệt kê các OS Genre và Details có trong cơ sở dữ liệu p0f (phục vụ cho chế độ passive).
+
+osfooler-ng -m "<Tên OS>": Kích hoạt chế độ Active (chống fingerprinting chủ động) giả mạo OS đã chọn (tên như xuất hiện từ lệnh -n).
+
+osfooler-ng -o <Genre> -d "<Detail>": Kích hoạt chế độ Passive (chống fingerprinting thụ động) giả mạo OS với thể loại và phiên bản chi tiết đã chọn (các giá trị Genre và Detail lấy từ danh sách -p).
+
+Có thể kết hợp cả hai chế độ (Active + Passive) bằng cách sử dụng đồng thời các tham số -m ... và -o ... -d ... (hoặc dùng -u để bật chế độ kết hợp nếu cần).
+
+Thiết lập iptables: Giống như bản cũ, cần thiết lập rule iptables để chuyển hướng gói tin đến hàng đợi NFQUEUE. Ví dụ:
+
+sudo iptables -I OUTPUT -j NFQUEUE --queue-num 0
+sudo ip6tables -I OUTPUT -j NFQUEUE --queue-num 0
+
+
+(Điều này chuyển hướng mọi gói tin ra khỏi máy vào queue 0 để OSfooler-ng xử lý. Có thể tinh chỉnh rule cụ thể cho giao diện hoặc giao thức tùy nhu cầu.)
+
+Sau khi cài đặt các thư viện và thiết lập iptables, có thể chạy công cụ bằng lệnh osfooler-ng như trước (đã được cài vào $PATH thông qua setup.py install). Toàn bộ chức năng ngụy trang hệ điều hành từ phiên bản Python 2 trước đây vẫn được bảo toàn, nhưng nay chạy trên môi trường Python 3. Chúc bạn sử dụng thành công!
